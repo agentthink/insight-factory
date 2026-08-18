@@ -1,0 +1,46 @@
+﻿
+Microsoft Visual Studio Solution File, Format Version 12.00
+# Visual Studio Version 17
+VisualStudioVersion = 17.0.31903.59
+MinimumVisualStudioVersion = 10.0.40219.1
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VisionForge", "VisionForge\\VisionForge.csproj", "{297C95C1-723C-4F5E-A473-8B22E99FCBFD}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VisionForge.Contracts", "VisionForge.Contracts\VisionForge.Contracts.csproj", "{086BF48F-F3B5-4269-BD94-C3C91EDD2D3E}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VisionForge.SamplePlugin", "VisionForge.SamplePlugin\VisionForge.SamplePlugin.csproj", "{18880868-565B-478D-A697-88E0889CDB16}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VisionForge.BarcodePlugin", "VisionForge.BarcodePlugin\VisionForge.BarcodePlugin.csproj", "{F808F15D-C7F8-440D-9C69-7EBB89DFFD89}"
+EndProject
+Project("{FAE04EC0-301F-11D3-BF4B-00C04F79EFBC}") = "VisionForge.Tests", "VisionForge.Tests\VisionForge.Tests.csproj", "{F1FC2764-C1AB-4EC7-9F1F-CFB646508CEA}"
+EndProject
+Global
+	GlobalSection(SolutionConfigurationPlatforms) = preSolution
+		Debug|x64 = Debug|x64
+		Release|x64 = Release|x64
+	EndGlobalSection
+	GlobalSection(ProjectConfigurationPlatforms) = postSolution
+		{297C95C1-723C-4F5E-A473-8B22E99FCBFD}.Debug|x64.ActiveCfg = Debug|x64
+		{297C95C1-723C-4F5E-A473-8B22E99FCBFD}.Debug|x64.Build.0 = Debug|x64
+		{297C95C1-723C-4F5E-A473-8B22E99FCBFD}.Release|x64.ActiveCfg = Release|x64
+		{297C95C1-723C-4F5E-A473-8B22E99FCBFD}.Release|x64.Build.0 = Release|x64
+		{086BF48F-F3B5-4269-BD94-C3C91EDD2D3E}.Debug|x64.ActiveCfg = Debug|x64
+		{086BF48F-F3B5-4269-BD94-C3C91EDD2D3E}.Debug|x64.Build.0 = Debug|x64
+		{086BF48F-F3B5-4269-BD94-C3C91EDD2D3E}.Release|x64.ActiveCfg = Release|x64
+		{086BF48F-F3B5-4269-BD94-C3C91EDD2D3E}.Release|x64.Build.0 = Release|x64
+		{18880868-565B-478D-A697-88E0889CDB16}.Debug|x64.ActiveCfg = Debug|x64
+		{18880868-565B-478D-A697-88E0889CDB16}.Debug|x64.Build.0 = Debug|x64
+		{18880868-565B-478D-A697-88E0889CDB16}.Release|x64.ActiveCfg = Release|x64
+		{18880868-565B-478D-A697-88E0889CDB16}.Release|x64.Build.0 = Release|x64
+		{F808F15D-C7F8-440D-9C69-7EBB89DFFD89}.Debug|x64.ActiveCfg = Debug|x64
+		{F808F15D-C7F8-440D-9C69-7EBB89DFFD89}.Debug|x64.Build.0 = Debug|x64
+		{F808F15D-C7F8-440D-9C69-7EBB89DFFD89}.Release|x64.ActiveCfg = Release|x64
+		{F808F15D-C7F8-440D-9C69-7EBB89DFFD89}.Release|x64.Build.0 = Release|x64
+		{F1FC2764-C1AB-4EC7-9F1F-CFB646508CEA}.Debug|x64.ActiveCfg = Debug|x64
+		{F1FC2764-C1AB-4EC7-9F1F-CFB646508CEA}.Debug|x64.Build.0 = Debug|x64
+		{F1FC2764-C1AB-4EC7-9F1F-CFB646508CEA}.Release|x64.ActiveCfg = Release|x64
+		{F1FC2764-C1AB-4EC7-9F1F-CFB646508CEA}.Release|x64.Build.0 = Release|x64
+	EndGlobalSection
+	GlobalSection(SolutionProperties) = preSolution
+		HideSolutionNode = FALSE
+	EndGlobalSection
+EndGlobal

@@ -1,0 +1,34 @@
+{
+  "processorKey": "ContourVisionProcessor",
+  "parameters": {
+    "recipeName": "默认圆形零件",
+    "recipeVersion": "1.0",
+    "values": {
+      "threshold": "128",
+      "minimum_contour_area": "100",
+      "minimum_circularity": "0.8",
+      "expected_count": "1",
+      "minimum_ok_area": "500",
+      "maximum_ok_area": "10000",
+      "is_roi_enabled": "false",
+      "roi_x": "0",
+      "roi_y": "0",
+      "roi_width": "0",
+      "roi_height": "0",
+      "minimum_width": "0",
+      "maximum_width": "100000",
+      "minimum_height": "0",
+      "maximum_height": "100000",
+      "minimum_aspect_ratio": "0",
+      "maximum_aspect_ratio": "100000",
+      "expected_center_x": "-1",
+      "expected_center_y": "-1",
+      "center_tolerance": "0",
+      "is_dark_object": "true",
+      "use_adaptive_threshold": "false",
+      "adaptive_block_size": "31",
+      "adaptive_constant": "5",
+      "pixel_size_mm": "0"
+    }
+  }
+}

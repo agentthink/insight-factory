@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0-windows</TargetFramework>
+    <Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<PlatformTarget>x64</PlatformTarget>
+		<Platforms>x64</Platforms>
+    <RootNamespace>VisionForge.BarcodePlugin</RootNamespace>
+    <AssemblyName>VisionForge.BarcodePlugin</AssemblyName>
+    <!-- 强制将 NuGet 依赖（如 ZXing.Net）复制到输出目录，供 post-build 一并拷入 Plugins -->
+    <CopyLocalLockFileAssemblies>true</CopyLocalLockFileAssemblies>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <!-- 只引用共享契约程序集：保证处理器、结果列与动态配方字段类型和主程序一致 -->
+    <ProjectReference Include="..\VisionForge.Contracts\VisionForge.Contracts.csproj" />
+    <!-- 算法需要 OpenCV（仅托管引用即可，原生运行时由主程序提供） -->
+    <PackageReference Include="OpenCvSharp4" Version="4.10.0.20241108" />
+    <!-- 条码/二维码识别库（插件私有依赖，会随插件一同拷贝到 Plugins/，由注册表回退解析） -->
+    <PackageReference Include="ZXing.Net" Version="0.16.9" />
+  </ItemGroup>
+
+  <!-- 构建后把本插件 DLL 及其私有依赖 zxing.dll 一同拷贝到主程序输出 Plugins/ 目录。
+       不拷贝 Contracts / OpenCvSharp（它们已在主程序基目录，由默认 ALC 解析，保证类型同一份）。 -->
+  <Target Name="CopyPluginToHost" AfterTargets="Build">
+    <ItemGroup>
+      <_PluginFiles Include="$(TargetPath)" />
+      <_PluginFiles Include="$(TargetDir)zxing.dll" />
+    </ItemGroup>
+    <Copy SourceFiles="@(_PluginFiles)"
+          DestinationFolder="$(MSBuildProjectDirectory)\..\VisionForge\bin\$(Platform)\$(Configuration)\net8.0-windows7.0\Plugins" />
+  </Target>
+
+</Project>

@@ -1,0 +1,55 @@
+﻿<Project Sdk="Microsoft.NET.Sdk">
+
+	<PropertyGroup>
+		<OutputType>WinExe</OutputType>
+		<StartAction>Project</StartAction>
+		<TargetFramework>net8.0-windows7.0</TargetFramework>
+		<Nullable>enable</Nullable>
+		<ImplicitUsings>enable</ImplicitUsings>
+		<UseWPF>true</UseWPF>
+		<PlatformTarget>x64</PlatformTarget>
+		<Platforms>x64</Platforms>
+		<RootNamespace>VisionForge</RootNamespace>
+		<AssemblyName>VisionForge</AssemblyName>
+		<Version>1.0.0.0</Version>
+		<Product>VisionForge</Product>
+		<Description>视觉检测框架</Description>
+	</PropertyGroup>
+
+	<ItemGroup>
+	  <PackageReference Include="HslCommunication" Version="12.9.2" />
+	  <PackageReference Include="Microsoft.Data.Sqlite" Version="8.0.22" />
+	  <PackageReference Include="OpenCvSharp4" Version="4.10.0.20241108" />
+	  <PackageReference Include="OpenCvSharp4.runtime.win" Version="4.10.0.20241108" />
+	</ItemGroup>
+
+	<!-- 海康 MVS 5.0.2 / 工业相机 SDK 4.8.1.2：仅从已安装 SDK 引用，绝不提交二进制。 -->
+	<ItemGroup Condition="Exists('$(HIK_MVS_SDK_DIR)\\MvCameraControl.Net.dll')">
+		<Reference Include="MvCameraControl.Net">
+			<HintPath>$(HIK_MVS_SDK_DIR)\MvCameraControl.Net.dll</HintPath>
+			<Private>true</Private>
+		</Reference>
+	</ItemGroup>
+	<Target Name="ValidateHikMvsSdk" BeforeTargets="ResolveReferences">
+		<Error Condition="'$(HIK_MVS_SDK_DIR)' == ''" Text="未设置 HIK_MVS_SDK_DIR。请将其设为 MVS 5.0.2 x64 的 MvCameraControl.Net.dll 所在目录。" />
+		<Error Condition="!Exists('$(HIK_MVS_SDK_DIR)\\MvCameraControl.Net.dll')" Text="HIK_MVS_SDK_DIR 中未找到 MvCameraControl.Net.dll：$(HIK_MVS_SDK_DIR)" />
+	</Target>
+
+	<!-- 阶段10：默认视觉配方，发布/调试时拷到程序目录 recipes/ 下供自检读取 -->
+	<ItemGroup>
+	  <None Include="recipes\默认圆形零件.json" CopyToOutputDirectory="PreserveNewest" />
+	</ItemGroup>
+
+	<!-- 插件化：共享契约程序集（IVisionProcessor 及通用数据类型），主程序与插件都引用它 -->
+	<ItemGroup>
+	  <ProjectReference Include="..\VisionForge.Contracts\VisionForge.Contracts.csproj" />
+	  <!-- 全局 using：全项目可直接使用 VisionForge.Contracts 中的契约类型，避免逐个文件加 using -->
+	  <Using Include="VisionForge.Contracts" />
+	</ItemGroup>
+
+	<!-- 构建后在输出目录创建 Plugins 文件夹，用于放置运行时插件 DLL -->
+	<Target Name="EnsurePluginsDir" AfterTargets="Build">
+	  <MakeDir Directories="$(OutDir)Plugins" />
+	</Target>
+
+</Project>

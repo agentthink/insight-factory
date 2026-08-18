@@ -1,0 +1,233 @@
+﻿<Window x:Class="VisionForge.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="工业零件视觉检测上位机" Width="1500" Height="980"
+        Closing="MainWindow_Closing">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- 工具栏 -->
+        <StackPanel Grid.Row="0" Orientation="Horizontal">
+            <Button Content="加载示例图" Command="{Binding Inspection.LoadSampleCommand}" Margin="0,0,8,0"/>
+            <Button Content="选择图片" Command="{Binding Inspection.LoadImageCommand}" Margin="0,0,8,0"/>
+            <Button Content="执行检测" Command="{Binding Inspection.InspectCommand}" Margin="0,0,8,0"/>
+            <Separator Margin="4,0"/>
+            <Button Content="新增配方" Command="{Binding Inspection.RecipeLibrary.NewCommand}" Margin="0,0,8,0"/>
+            <Button Content="保存配方" Command="{Binding Inspection.RecipeLibrary.SaveCommand}" Margin="0,0,8,0"/>
+            <Button Content="刷新配方库" Command="{Binding Inspection.RecipeLibrary.RefreshCommand}" Margin="0,0,8,0"/>
+            <Separator Margin="4,0"/>
+            <Button Content="启动相机" Command="{Binding Inspection.StartCameraCommand}" Margin="0,0,8,0"/>
+            <Button Content="停止相机" Command="{Binding Inspection.StopCameraCommand}" Margin="0,0,8,0"/>
+            <ComboBox ItemsSource="{Binding Inspection.ImageDisplayModes}" SelectedItem="{Binding Inspection.ImageDisplayMode}"
+                      Width="90" Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <ComboBox ItemsSource="{Binding Inspection.Cameras}"
+                      SelectedItem="{Binding Inspection.SelectedCamera}"
+                      DisplayMemberPath="DisplayName" IsEnabled="{Binding Inspection.CanChangeCamera}"
+                      Width="150" Margin="0,0,8,0" VerticalAlignment="Center"/>
+            <Button Content="添加相机" Command="{Binding Inspection.AddCameraCommand}" Margin="0,0,8,0"/>
+            <Button Content="修改相机" Command="{Binding Inspection.EditCameraCommand}" Margin="0,0,8,0"/>
+            <Button Content="测试连接" Command="{Binding Inspection.TestCameraCommand}" Margin="0,0,8,0"/>
+            <Separator Margin="4,0"/>
+            <TextBlock Text="检测方案由相机配置绑定" VerticalAlignment="Center" Margin="0,0,8,0"/>
+            <Button Content="重新扫描" Command="{Binding Inspection.RescanPluginsCommand}" Margin="0,0,8,0"/>
+            <Separator Margin="4,0"/>
+            <Button Content="系统自检" Command="{Binding Diagnostics.RunCommand}"/>
+        </StackPanel>
+
+
+        <!-- 主区域：图像 | 参数 | 结果 -->
+        <Grid Grid.Row="1">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="240"/>
+                <ColumnDefinition Width="280"/>
+                <ColumnDefinition Width="360"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- 左：图像 -->
+            <Border Grid.Column="0" Background="Black">
+                <Grid>
+                    <Image Source="{Binding Inspection.DisplayImage}" Stretch="Uniform"/>
+                    <Canvas x:Name="RoiCanvas" Background="Transparent"
+                            MouseLeftButtonDown="RoiCanvas_MouseLeftButtonDown"
+                            MouseMove="RoiCanvas_MouseMove"
+                            MouseLeftButtonUp="RoiCanvas_MouseLeftButtonUp"/>
+                </Grid>
+            </Border>
+
+
+            <!-- 中：参数面板（可滚动） -->
+            <ScrollViewer Grid.Column="1" Margin="8,0" VerticalScrollBarVisibility="Auto">
+                <StackPanel>
+                    <TextBlock Text="检测参数" FontWeight="Bold" Margin="0,0,0,6"/>
+                    <Label Content="生产批次"/>
+                    <TextBox Text="{Binding Inspection.BatchNumber}" ToolTip="批次号" Margin="0,0,0,4"/>
+                    <Label Content="产品型号"/>
+                    <TextBox Text="{Binding Inspection.ProductModel}" ToolTip="产品型号" Margin="0,0,0,4"/>
+                    <Label Content="操作员"/>
+                    <TextBox Text="{Binding Inspection.OperatorName}" ToolTip="操作员" Margin="0,0,0,8"/>
+                    <Label Content="配方名称"/>
+                    <TextBox Text="{Binding Inspection.RecipeEditor.RecipeName, UpdateSourceTrigger=PropertyChanged}"
+                             IsReadOnly="{Binding Inspection.RecipeLibrary.IsRecipeNameReadOnly}"/>
+                    <Label Content="配方版本"/>
+                    <TextBox Text="{Binding Inspection.RecipeEditor.RecipeVersion, UpdateSourceTrigger=PropertyChanged}"/>
+                    <TextBlock Text="方案配方字段" FontWeight="SemiBold" Margin="0,8,0,4"/>
+                    <ItemsControl ItemsSource="{Binding Inspection.RecipeEditor.Fields}">
+                        <ItemsControl.ItemTemplate>
+                            <DataTemplate>
+                                <StackPanel Margin="0,0,0,5" ToolTip="{Binding Definition.Description}">
+                                    <Label Content="{Binding Definition.DisplayName}" Padding="0,2"/>
+                                    <Grid>
+                                        <TextBox Text="{Binding Value, UpdateSourceTrigger=PropertyChanged}"
+                                                 Visibility="{Binding TextVisibility}"/>
+                                        <CheckBox IsChecked="{Binding BooleanValue, UpdateSourceTrigger=PropertyChanged}"
+                                                  Visibility="{Binding BooleanVisibility}"/>
+                                        <ComboBox ItemsSource="{Binding Options}" SelectedItem="{Binding Value}"
+                                                  Visibility="{Binding EnumVisibility}"/>
+                                    </Grid>
+                                </StackPanel>
+                            </DataTemplate>
+                        </ItemsControl.ItemTemplate>
+                    </ItemsControl>
+                </StackPanel>
+            </ScrollViewer>
+
+            <!-- 右：结果 + 调试图 -->
+            <StackPanel Grid.Column="2" Margin="8,0">
+                <ComboBox ItemsSource="{Binding Inspection.DebugViews}"
+                          SelectedItem="{Binding Inspection.SelectedDebugView}" Margin="0,0,0,8"/>
+                <TextBlock Text="{Binding Inspection.ResultText}" FontSize="48" FontWeight="Bold"
+                           Foreground="{Binding Inspection.ResultBrush}" HorizontalAlignment="Center"/>
+                <TextBlock Text="{Binding Inspection.JudgementReason}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+                <TextBlock Text="{Binding Inspection.MeasurementSummary}" TextWrapping="Wrap" Margin="0,12,0,0"/>
+            </StackPanel>
+            <!-- 最右：配方库与检测历史 -->
+            <TabControl Grid.Column="3" Margin="8,0,0,0">
+                <TabItem Header="配方库">
+                    <Grid Margin="8">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+                        <TextBlock Text="配方必须与当前相机绑定方案一致；不一致时拒绝加载且保留当前编辑内容。修改后点击工具栏“保存配方”。"
+                                   TextWrapping="Wrap" Margin="0,0,0,8"/>
+                        <DataGrid Grid.Row="1"
+                                  ItemsSource="{Binding Inspection.RecipeLibrary.Items}"
+                                  SelectedItem="{Binding Inspection.RecipeLibrary.SelectedItem, Mode=TwoWay}"
+                                  AutoGenerateColumns="False" IsReadOnly="True"
+                                  SelectionMode="Single" SelectionUnit="FullRow"
+                                  CanUserAddRows="False" CanUserDeleteRows="False">
+                            <DataGrid.Columns>
+                                <DataGridTextColumn Header="配方名称" Binding="{Binding RecipeName}" Width="*"/>
+                                <DataGridTextColumn Header="检测方案" Binding="{Binding ProcessorName}" Width="120"/>
+                                <DataGridTextColumn Header="版本" Binding="{Binding RecipeVersion}" Width="70"/>
+                                <DataGridTextColumn Header="修改时间" Binding="{Binding LastModified, StringFormat=yyyy-MM-dd HH:mm}" Width="130"/>
+                            </DataGrid.Columns>
+                        </DataGrid>
+                    </Grid>
+                </TabItem>
+                <TabItem Header="检测历史">
+                    <ScrollViewer VerticalScrollBarVisibility="Auto">
+                        <StackPanel Margin="8">
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <ComboBox ItemsSource="{Binding History.ResultFilters}"
+                                          SelectedItem="{Binding History.ResultFilter}"
+                                          Width="80" Margin="0,0,6,0"/>
+                                <ComboBox ItemsSource="{Binding History.ProcessorOptions}"
+                                          SelectedItem="{Binding History.ProcessorFilter}"
+                                          ToolTip="按检测方案筛选历史" Width="130" Margin="0,0,6,0"/>
+                                <TextBox Text="{Binding History.BatchFilter}" Width="80"
+                                         ToolTip="批次筛选" Margin="0,0,6,0"/>
+                                <TextBox Text="{Binding History.ProductFilter}" Width="80"
+                                         ToolTip="产品型号筛选"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <DatePicker SelectedDate="{Binding History.StartDate}" Width="130" Margin="0,0,6,0"/>
+                                <DatePicker SelectedDate="{Binding History.EndDate}" Width="130"/>
+                            </StackPanel>
+
+                            <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                                <Button Content="搜索" Command="{Binding History.RefreshHistoryCommand}" Margin="0,0,6,0"/>
+                                <Button Content="导出CSV" Command="{Binding History.ExportHistoryCommand}" Margin="0,0,6,0"/>
+                                <Button Content="打开NG图" Command="{Binding History.OpenNgImageCommand}" Margin="0,0,6,0"/>
+                                <Button Content="清理NG图" Command="{Binding History.CleanupNgImagesCommand}"/>
+                            </StackPanel>
+
+                            <!-- 历史表列由代码后置按选中「检测方案」动态生成（公共列 + 方案特有列） -->
+                            <DataGrid x:Name="HistoryRecordsGrid"
+                                      ItemsSource="{Binding History.Records}"
+                                      SelectedItem="{Binding History.SelectedRecord}"
+                                      AutoGenerateColumns="False" IsReadOnly="True" MaxHeight="320"
+                                      SelectionMode="Single"
+                                      CanUserSortColumns="False">
+                            </DataGrid>
+
+                            <TextBlock Text="{Binding History.Summary}" TextWrapping="Wrap"
+                                       Margin="0,8,0,0"/>
+                        </StackPanel>
+                    </ScrollViewer>
+                </TabItem>
+            </TabControl>
+        </Grid>
+
+        <StackPanel Grid.Row="2" Margin="0,8,0,0">
+            <TextBlock Text="{Binding Inspection.StatusText}"/>
+            <GroupBox Header="PLC 管理" Margin="0,8,0,0" Padding="8">
+                <StackPanel>
+                    <StackPanel Orientation="Horizontal" Margin="0,0,0,6">
+                        <ComboBox ItemsSource="{Binding Plc.Brands}" SelectedItem="{Binding Plc.Brand}" IsEnabled="{Binding Plc.CanEditConfiguration}" Width="120" Margin="0,0,6,0"/>
+                        <TextBox Text="{Binding Plc.IpAddress}" IsEnabled="{Binding Plc.CanEditConfiguration}" Width="110" Margin="0,0,6,0"/>
+                        <TextBox Text="{Binding Plc.PortText}" IsEnabled="{Binding Plc.CanEditConfiguration}" Width="60" Margin="0,0,6,0"/>
+                        <Button Content="保存" Command="{Binding Plc.SaveCommand}" Margin="0,0,6,0"/>
+                        <Button Content="测试连接" Command="{Binding Plc.TestCommand}" Margin="0,0,6,0"/>
+                        <Button Content="连接" Command="{Binding Plc.ConnectCommand}" Margin="0,0,6,0"/>
+                        <Button Content="断开" Command="{Binding Plc.DisconnectCommand}" Margin="0,0,6,0"/>
+                        <Button Content="新增" Command="{Binding Plc.AddCommand}" Margin="0,0,6,0"/>
+                        <Button Content="删除" Command="{Binding Plc.DeleteCommand}" Margin="0,0,6,0"/>
+                        <Button Content="保存地址" Command="{Binding Plc.SaveAddressesCommand}"/>
+                        <Button Content="导入" Command="{Binding Plc.ImportCommand}" Margin="6,0,0,0"/>
+                        <Button Content="导出" Command="{Binding Plc.ExportCommand}" Margin="6,0,0,0"/>
+                        <Button Content="刷新PLC配置" Command="{Binding Plc.RefreshConfigurationCommand}" Margin="6,0,0,0"/>
+                        <Button Content="读取当前值" Command="{Binding Plc.ReadCommand}" Margin="6,0,0,0"/>
+                    </StackPanel>
+                    <TextBlock Text="{Binding Plc.Status}" FontWeight="SemiBold" TextWrapping="Wrap" Margin="0,0,0,2"/>
+                    <TextBlock Text="{Binding Plc.LicenseStatus}" TextWrapping="Wrap" Margin="0,0,0,6"/>
+                    <DataGrid ItemsSource="{Binding Plc.Addresses}" SelectedItem="{Binding Plc.SelectedAddress}" AutoGenerateColumns="False" Height="100" BeginningEdit="PlcAddresses_BeginningEdit" CellEditEnding="PlcAddresses_CellEditEnding">
+                        <DataGrid.Columns>
+                            <DataGridTextColumn Header="地址" Binding="{Binding Address}"/>
+                            <DataGridTextColumn Header="名称" Binding="{Binding Name}"/>
+                            <DataGridComboBoxColumn Header="类型" SelectedItemBinding="{Binding DataType}" ItemsSource="{Binding DataContext.Plc.DataTypes, RelativeSource={RelativeSource AncestorType=Window}}"/>
+                            <DataGridTextColumn Header="当前值" Binding="{Binding CurrentValue, Mode=OneWay}">
+                                <DataGridTextColumn.ElementStyle>
+                                    <Style TargetType="TextBlock">
+                                        <Setter Property="Foreground" Value="Gray"/>
+                                        <Style.Triggers>
+                                            <DataTrigger Binding="{Binding DataContext.Plc.PlcCanEditCurrentValue, RelativeSource={RelativeSource AncestorType=Window}}" Value="True">
+                                                <Setter Property="Foreground" Value="Black"/>
+                                            </DataTrigger>
+                                        </Style.Triggers>
+                                    </Style>
+                                </DataGridTextColumn.ElementStyle>
+                            </DataGridTextColumn>
+                        </DataGrid.Columns>
+                    </DataGrid>
+                </StackPanel>
+            </GroupBox>
+            <GroupBox Header="系统自检" Margin="0,8,0,0" Padding="8">
+                <StackPanel>
+                    <Button Content="运行系统自检" Command="{Binding Diagnostics.RunCommand}"
+                            HorizontalAlignment="Left" Margin="0,0,0,6"/>
+                    <TextBox Text="{Binding Diagnostics.Text, Mode=OneWay}" IsReadOnly="True"
+                             AcceptsReturn="True" VerticalScrollBarVisibility="Auto"
+                             Height="110" FontFamily="Consolas" TextWrapping="Wrap"
+                             Background="#F5F5F5"/>
+                </StackPanel>
+            </GroupBox>
+        </StackPanel>
+    </Grid>
+</Window>
